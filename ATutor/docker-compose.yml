@@ -1,44 +1,59 @@
-version: "3"
+name: oswe-atutor
 
 services:
-    webserver:
-        build: ./bin/webserver
-        ports: 
-            - "8009:80"
-        volumes:
-            - ./www:/var/www/html/
-        networks:
-            - default
-            
-    mysql:
-        build: ./bin/mysql
-        container_name: 'png-mysql-test'
-        # restart: 'always'
-        ports:
-            - "3306:3306"
-        volumes:
-            - ./data/mysql:/var/lib/mysql
-            - ./logs/mysql:/var/log/mysql/
-        restart: unless-stopped
+  mysql:
+    image: mysql:5.6
+    container_name: oswe-atutor-mysql
+    restart: unless-stopped
+    command:
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+      - --character-set-server=utf8
+      - --collation-server=utf8_general_ci
+      - --general-log=1
+      - --general-log-file=/var/lib/mysql/general.log
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: atutor
+      TZ: UTC
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/atutor-seed.sql.gz:/docker-entrypoint-initdb.d/00-atutor-seed.sql.gz:ro
+    # healthcheck disabled so mysqladmin ping does not pollute general.log
+    # (healthcheck used to connect as root@127.0.0.1 every 5 seconds)
 
+  webserver:
+    build:
+      context: ..
+      dockerfile: ATutor/Dockerfile
+    container_name: oswe-atutor-web
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_started
+    environment:
+      TZ: UTC
+    volumes:
+      - atutor_content:/var/content
+    ports:
+      - "${ATUTOR_BIND:-127.0.0.1}:${ATUTOR_WEB_PORT:-8009}:80"
 
-        environment:
-            MYSQL_ROOT_PASSWORD: password
-            MYSQL_DATABASE: demo
-            MYSQL_USER: root
-            MYSQL_PASSWORD: password
-         
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    container_name: oswe-atutor-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_started
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "${ATUTOR_BIND:-127.0.0.1}:${ATUTOR_PMA_PORT:-8010}:80"
 
-    phpmyadmin:
-        build: ./bin/phpmyadmin
-        links:
-            - mysql
-        environment:
-            PMA_HOST: mysql
-            PMA_PORT: 3306
-        ports:
-            - '8010:80'
-        volumes:
-            - /sessions
-
-
+volumes:
+  mysql_data:
+    name: oswe-atutor-mysql-data
+  atutor_content:
+    name: oswe-atutor-content
