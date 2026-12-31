@@ -1,79 +1,79 @@
-# OSWE-Labs-Poc — bản sửa cho Windows và Kali Linux
+# OSWE Labs PoC
 
-**Repo cá nhân:** https://github.com/luongchivi/OSWE-Labs-Poc
+Bộ lab và PoC cho khóa OSWE/WEB-300, phát triển từ [svdwi/OSWE-Labs-Poc](https://github.com/svdwi/OSWE-Labs-Poc). Phiên bản này hỗ trợ chạy lab ATutor 2.2.1 bằng Docker trên Windows và Kali Linux.
 
-Repo này được phát triển tiếp từ `svdwi/OSWE-Labs-Poc`. Bản hiện tại đã sửa **lab ATutor 2.2.1** để chạy bằng Docker trên **cả Windows (Docker Desktop) và Kali Linux**, đồng thời giữ các tool PoC đi kèm.
+## Phạm vi hỗ trợ
 
-> ⚠️ **DotNetNuke/DNN không chạy được trong Docker Linux trên Kali.** DNN 9.1.0 dùng .NET Framework + IIS + SQL Server, không có bản Linux. Xem [DotNetNuke-DNN/README.md](DotNetNuke-DNN/README.md) trước khi thử module 06. Phần ATutor bên dưới đã được kiểm thử thực tế.
+- ATutor 2.2.1: hỗ trợ Docker trên Windows và Kali Linux.
+- DotNetNuke 9.1.0: cần .NET Framework, IIS và SQL Server; không chạy được trong Docker Linux. Xem [DotNetNuke-DNN/README.md](DotNetNuke-DNN/README.md).
 
-## ATutor 2.2.1 — chạy ngay
+## Chạy ATutor
 
-Yêu cầu: Docker đang chạy ở **Linux containers mode** (mặc định của Docker Desktop trên Windows) và có Docker Compose v2 (`docker compose`) hoặc `docker-compose`.
+Yêu cầu: Docker đang chạy ở chế độ Linux containers (mặc định trên Docker Desktop for Windows), cùng Docker Compose v2 (`docker compose`) hoặc `docker-compose`.
 
-### Windows (PowerShell / CMD)
+### Windows
 
 ```powershell
-cd C:\Users\chivi\Desktop\OSWE-Labs-Poc
+cd C:\path\to\OSWE-Labs-Poc
 .\ATutor\lab_run.cmd run
 ```
 
 ### Kali Linux / Linux
 
 ```bash
-cd ~/OSWE-Labs-Poc       # đường dẫn repo của bạn
+cd /path/to/OSWE-Labs-Poc
 bash ATutor/lab_run.sh run
 ```
 
-Script sẽ build image từ `ATutor.zip` có sẵn trong repo, khởi động MySQL + Apache/PHP 5.6 + phpMyAdmin, chờ web sẵn sàng rồi in thông tin đăng nhập. Lần đầu cần tải image `php:5.6-apache`, `mysql:5.6`, `phpmyadmin:5.2-apache` và build PHP extensions (vài phút).
+Lần đầu chạy, script sẽ build image từ `ATutor.zip`, cài các extension PHP `mysql`, `mysqli`, `gd`, khởi động MySQL, Apache/PHP 5.6 và phpMyAdmin. Quá trình này có thể mất vài phút.
 
-### Truy cập
+## Truy cập
 
-| Thành phần | URL / tài khoản |
-|---|---|
-| ATutor | http://127.0.0.1:8009/ |
-| Giảng viên (đúng bài học) | `teacher` / `teacher123` — email `teacher@example.com` |
-| Super admin ATutor | `admin` / `admin123` |
-| phpMyAdmin | http://127.0.0.1:8010/ — `root` / `password` |
-| Database | `atutor`, MySQL 5.6, user `root` / `password` (chỉ trong Docker network) |
-
-ATutor đã được **cài sẵn** trong database seed; không cần chạy wizard cài đặt. Password hash của `teacher` là `8635fc4e2a0c7d9d2d9ee40ea8bf2edd76d5757e` — đúng hash xuất hiện trong sách WEB-300.
-
-### Các action của launcher
-
-| Windows | Kali/Linux | Tác dụng |
+| Thành phần | Địa chỉ | Tài khoản |
 |---|---|---|
-| `.\ATutor\lab_run.cmd run` | `bash ATutor/lab_run.sh run` | Build nếu cần, start, chờ web sẵn sàng |
-| `... status` | `... status` | Xem trạng thái container |
-| `... logs` | `... logs` | Xem general query log MySQL (tương đương `tail -f` trong bài) |
-| `... stop` | `... stop` | Dừng container, giữ DB/content |
-| `... clean` | `... clean` | Xoá container + DB/content volume; lần `run` sau tự nhập lại seed |
-| `... ports` | `... ports` | Kiểm tra port 8009/8010 có bị chiếm không |
+| ATutor | http://127.0.0.1:8009/ | `teacher` / `teacher123` (giảng viên, email `teacher@example.com`); `admin` / `admin123` (super admin) |
+| phpMyAdmin | http://127.0.0.1:8010/ | `root` / `password` |
+| MySQL | `mysql:3306` trong mạng Docker | `root` / `password`, database `atutor` |
 
-Các biến môi trường tuỳ chọn: `ATUTOR_WEB_PORT` (mặc định `8009`), `ATUTOR_PMA_PORT` (`8010`), `ATUTOR_BIND` (`127.0.0.1`). Nếu muốn dùng URL không cổng như sách, đặt `ATUTOR_WEB_PORT=80` khi cổng 80 trống.
+ATutor được cài sẵn từ database seed; không cần chạy trình cài đặt. Hash mật khẩu của `teacher` là `8635fc4e2a0c7d9d2d9ee40ea8bf2edd76d5757e`, khớp với sách WEB-300.
 
-Ví dụ Kali muốn truy cập từ VM/host khác: đặt `ATUTOR_BIND=0.0.0.0` trước khi chạy và dùng IP của máy đang chạy Docker. Chỉ làm việc này trong mạng lab tin cậy.
+## Điều khiển lab
 
-### Làm theo bài học
+Launcher hỗ trợ các hành động `run`, `status`, `logs`, `stop`, `clean`, `ports`. Chạy từ thư mục gốc repo:
 
-- Source trong container nằm đúng đường dẫn sách dùng: `/var/www/html/ATutor/`.
-- Xem/sửa source: `docker compose -f ATutor/docker-compose.yml exec webserver bash` rồi `cd /var/www/html/ATutor`, hoặc `docker cp oswe-atutor-web:/var/www/html/ATutor ./atutor-src`.
-- Query log nằm ở `/var/lib/mysql/general.log` trong container `mysql`; xem bằng action `logs` ở trên. Log đã bật sẵn (`general_log=1`).
-- `display_errors` đã bật sẵn trong PHP để white-box debug.
-- Lab dùng port 8009 (không phải 80) và path root `/` (không phải `/ATutor/` trong URL). Các đường dẫn/credentials khác đã khớp bài. Khi viết request, dùng `127.0.0.1:8009` (hoặc `atutor:8009` nếu bạn thêm hosts entry).
-- Chỉ chạy lab này trong máy/mạng học tập cô lập. Đây là ứng dụng cố ý chứa lỗ hổng.
+- Windows: `.\ATutor\lab_run.cmd <action>`
+- Kali Linux / Linux: `bash ATutor/lab_run.sh <action>`
 
-## Những gì đã sửa
+| Hành động | Mô tả |
+|---|---|
+| `run` | Build nếu cần, khởi động và chờ web sẵn sàng |
+| `status` | Xem trạng thái container |
+| `logs` | Xem general query log của MySQL |
+| `stop` | Dừng container, giữ DB và dữ liệu nội dung |
+| `clean` | Xoá container, DB và volume nội dung |
+| `ports` | Kiểm tra cổng 8009 và 8010 |
 
-- Viết lại `ATutor/docker-compose.yml` vì bản gốc trỏ tới `./bin/webserver`, `./bin/mysql`, `./bin/phpmyadmin` và `./www` — các thư mục không hề tồn tại trong repo.
-- Thêm Dockerfile PHP 5.6/Apache dùng chính `ATutor.zip` trong repo, cài extensions `mysql`, `mysqli`, `gd`; sửa branch `$addslashes` để ATutor chạy được với mysqli đúng như mô tả trong sách.
-- Thêm seed DB đã cài ATutor + `teacher`/`teacher123` + `admin`; thêm volume nội dung để upload không mất khi restart.
-- Bật MySQL general query log; bỏ healthcheck `mysqladmin ping` để log không bị spam mỗi 5 giây; launcher tự chờ web sẵn sàng; ánh xạ port ra `127.0.0.1`.
-- Thay `lab_run.sh` cũ (dùng `sudo`, `docker-compose`, `nc`, xoá **tất cả** container trên máy) bằng launcher chỉ thao tác trong project này và chạy được trên Linux; thêm `lab_run.ps1` + `lab_run.cmd` cho Windows.
+Sau `clean`, lần `run` tiếp theo sẽ tự nhập lại database seed.
 
-## DotNetNuke/DNN
+Các biến môi trường tuỳ chọn: `ATUTOR_WEB_PORT` (mặc định `8009`), `ATUTOR_PMA_PORT` (`8010`) và `ATUTOR_BIND` (`127.0.0.1`). Đặt `ATUTOR_WEB_PORT=80` khi cổng 80 còn trống để dùng URL không có cổng như trong sách. Để truy cập lab từ máy khác trong mạng học tập, đặt `ATUTOR_BIND=0.0.0.0` và dùng IP của máy chạy Docker. Chỉ thực hiện việc này trong mạng lab tin cậy.
 
-Không nằm trong phần đã sửa để chạy trên cả hai hệ điều hành. Xem [DotNetNuke-DNN/README.md](DotNetNuke-DNN/README.md) để biết lý do và cách học module 06.
+## Ghi chú khi làm bài
+
+- Source trong container nằm tại `/var/www/html/ATutor/`, đúng đường dẫn sách sử dụng. Vào container bằng `docker compose -f ATutor/docker-compose.yml exec webserver bash`, sau đó chuyển vào thư mục source. Có thể copy source ra ngoài bằng `docker cp oswe-atutor-web:/var/www/html/ATutor ./atutor-src`.
+- General query log nằm tại `/var/lib/mysql/general.log` trong container MySQL (`general_log=1`); dùng lệnh `logs` để theo dõi. `display_errors` được bật sẵn trong PHP cho gỡ lỗi white-box.
+- Web root của lab là `/`, ATutor chạy tại `http://127.0.0.1:8009/`. Các đường dẫn và thông tin đăng nhập khác khớp với bài học. Khi viết request, dùng `127.0.0.1:8009`, hoặc thêm dòng `atutor` vào file hosts nếu muốn dùng tên này.
+- Chỉ chạy lab trong máy hoặc mạng học tập cô lập. Ứng dụng cố ý chứa lỗ hổng.
+
+## Các thay đổi chính
+
+- Bổ sung handler `.phtml` cho Apache để payload của bài WEB-300 được PHP thực thi thay vì được trả về dưới dạng văn bản.
+- Viết lại `ATutor/docker-compose.yml` vì các đường dẫn `./bin/webserver`, `./bin/mysql`, `./bin/phpmyadmin` và `./www` trong bản gốc không tồn tại.
+- Thêm Dockerfile PHP 5.6/Apache, build từ `ATutor.zip`, cài các extension `mysql`, `mysqli`, `gd` và sửa điều kiện khởi tạo `$addslashes` để ATutor chạy với mysqli như mô tả trong sách.
+- Thêm database seed đã cài ATutor với hai tài khoản `teacher` và `admin`.
+- Thêm volume cho DB và nội dung để dữ liệu không mất khi container được tạo lại.
+- Bật MySQL general query log, bỏ healthcheck `mysqladmin ping` để tránh ghi log mỗi 5 giây, thêm bước chờ web sẵn sàng và ánh xạ cổng ra `127.0.0.1`.
+- Thay `lab_run.sh` cũ bằng launcher chỉ thao tác trong project này, không dùng `sudo`, `docker-compose` hay `nc` và không xoá container khác trên máy. Thêm `lab_run.ps1` và `lab_run.cmd` cho Windows.
 
 ## Miễn trừ trách nhiệm
 
-Các lab chứa lỗ hổng/webshell/reverse-shell payload được cung cấp cho mục đích học tập và nghiên cứu bảo mật có uy quyền. Không expose ra Internet và không chạy payload ngoài môi trường lab.
+Các lab này chứa lỗ hổng và payload webshell/reverse shell một cách cố ý, chỉ dùng cho học tập và nghiên cứu bảo mật có uy quyền. Không expose lab ra Internet và không chạy payload ngoài môi trường lab.
