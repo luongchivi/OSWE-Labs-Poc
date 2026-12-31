@@ -40,6 +40,8 @@ RUN a2enmod rewrite
 
 # Runtime settings: the installer requires upload_max_filesize >= 2M and
 # post_max_size >= 8M. display_errors is on intentionally for white-box study.
+# ATutorMailer reads the PHP SMTP directive as its PHPMailer host; PHPMailer
+# accepts host:port, so all mail is handed to the Mailpit SMTP sink.
 RUN printf '%s\n' \
         'date.timezone = UTC' \
         'display_errors = On' \
@@ -48,6 +50,7 @@ RUN printf '%s\n' \
         'post_max_size = 24M' \
         'memory_limit = 256M' \
         'short_open_tag = On' \
+        'SMTP = mailpit:1025' \
         > /usr/local/etc/php/conf.d/zz-atutor.ini
 
 # Keep ATutor's content directory outside the webroot, as in the WEB-300 lab

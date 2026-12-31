@@ -38,9 +38,9 @@ define('TABLE_PREFIX',                 'AT_');
 /* accessible area.														*/
 define('AT_CONTENT_DIR', '/var/content/');
 
-/* Whether or not to use the default php.ini SMTP settings.             */
-/* If false, then mail will try to be sent using sendmail.              */
-define('MAIL_USE_SMTP', false);
+/* Local Docker lab: send all ATutor mail to the Mailpit SMTP sink.      */
+/* Mailpit captures reset links at http://127.0.0.1:8025/ (no Atmail).   */
+define('MAIL_USE_SMTP', true);
 
 /* Whether or not to use the AT_CONTENT_DIR as a protected directory.   */
 /* If set to FALSE then the content directory will be hard coded        */

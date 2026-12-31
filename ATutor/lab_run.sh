@@ -21,8 +21,11 @@ fi
 
 WEB_PORT="${ATUTOR_WEB_PORT:-8009}"
 PMA_PORT="${ATUTOR_PMA_PORT:-8010}"
+MAIL_UI_PORT="${ATUTOR_MAIL_UI_PORT:-8025}"
+MAIL_SMTP_PORT="${ATUTOR_MAIL_SMTP_PORT:-1025}"
 WEB_URL="http://127.0.0.1:${WEB_PORT}/"
 PMA_URL="http://127.0.0.1:${PMA_PORT}/"
+MAIL_URL="http://127.0.0.1:${MAIL_UI_PORT}/"
 
 usage() {
   cat <<'EOF'
@@ -33,11 +36,13 @@ Usage: ./lab_run.sh [action]
   clean    Stop and delete this lab's DB/content volumes; next run reseeds ATutor
   status   Show this lab's container status
   logs     Follow the MySQL general query log inside the mysql container
-  ports    Check whether the local web/phpMyAdmin ports are in use
+  ports    Check whether local web/phpMyAdmin/Mailpit ports are in use
 
 Optional environment variables:
   ATUTOR_WEB_PORT=8009      Host port for ATutor (set 80 if it is free)
   ATUTOR_PMA_PORT=8010      Host port for phpMyAdmin
+  ATUTOR_MAIL_UI_PORT=8025  Host port for Mailpit web UI
+  ATUTOR_MAIL_SMTP_PORT=1025 Host port for Mailpit SMTP
   ATUTOR_BIND=127.0.0.1     Use 0.0.0.0 to reach the lab from another VM/host
 EOF
 }
@@ -62,6 +67,8 @@ print_ready() {
 [+] ATutor is running.
     Web:        ${WEB_URL}
     phpMyAdmin: ${PMA_URL}   (root / password)
+    Mailpit:    ${MAIL_URL}   (read Forgot Password / reset mail)
+    SMTP sink:  mailpit:1025 inside Compose; 127.0.0.1:${MAIL_SMTP_PORT} on the host
     Accounts:   teacher / teacher123   (instructor, matches the WEB-300 book)
                 admin / admin123       (ATutor super administrator)
     General query log: ./lab_run.sh logs
@@ -95,7 +102,7 @@ case "${1:-run}" in
     "${COMPOSE[@]}" exec -T mysql tail -n 50 -f /var/lib/mysql/general.log
     ;;
   ports)
-    for port in "${WEB_PORT}" "${PMA_PORT}"; do
+    for port in "${WEB_PORT}" "${PMA_PORT}" "${MAIL_UI_PORT}" "${MAIL_SMTP_PORT}"; do
       if open_port "${port}"; then
         echo "[!] 127.0.0.1:${port} is already in use."
       else

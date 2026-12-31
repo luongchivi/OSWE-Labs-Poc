@@ -31,12 +31,24 @@ services:
     depends_on:
       mysql:
         condition: service_started
+      mailpit:
+        condition: service_started
     environment:
       TZ: UTC
     volumes:
       - atutor_content:/var/content
     ports:
       - "${ATUTOR_BIND:-127.0.0.1}:${ATUTOR_WEB_PORT:-8009}:80"
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: oswe-atutor-mail
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "${ATUTOR_BIND:-127.0.0.1}:${ATUTOR_MAIL_SMTP_PORT:-1025}:1025"
+      - "${ATUTOR_BIND:-127.0.0.1}:${ATUTOR_MAIL_UI_PORT:-8025}:8025"
 
   phpmyadmin:
     image: phpmyadmin:5.2-apache
