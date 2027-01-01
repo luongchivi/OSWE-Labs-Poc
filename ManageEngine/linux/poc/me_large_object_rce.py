@@ -12,7 +12,7 @@ Flow (same steps as the chapter, adapted from Windows DLL to Linux .so):
   5. CREATE FUNCTION pg_exec(text) ...     load UDF
   6. SELECT pg_exec($$command$$)           chay lenh trong container web/DB
 
-The uploaded payload is ManageEngine/poc/payload/pg_exec.so, compiled against
+The uploaded payload is ManageEngine/linux/poc/payload/pg_exec.so, compiled against
 the PostgreSQL 15 server headers for this Linux lab.
 """
 

@@ -50,7 +50,7 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host '    If Cloudflare WARP is installed, try a per-request SOCKS proxy:' -ForegroundColor Yellow
     Write-Host "      & 'C:\Program Files\Cloudflare\Cloudflare WARP\warp-cli.exe' mode proxy"
     Write-Host "      & 'C:\Program Files\Cloudflare\Cloudflare WARP\warp-cli.exe' connect"
-    Write-Host '      .\ManageEngine\fetch_installer.ps1 -Proxy socks5h://127.0.0.1:40000'
+    Write-Host '      .\ManageEngine\linux\fetch_installer.ps1 -Proxy socks5h://127.0.0.1:40000'
     exit $LASTEXITCODE
 }
 

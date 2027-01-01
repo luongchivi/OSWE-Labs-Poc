@@ -3,5 +3,10 @@
 *.cmd text eol=crlf
 
 # ManageEngine installer input must keep LF line endings for the console wizard.
-ManageEngine/installer-answers.txt text eol=lf
-ManageEngine/pty_driver.py text eol=lf
+ManageEngine/linux/installer-answers.txt text eol=lf
+ManageEngine/linux/pty_driver.py text eol=lf
+
+# Recorded Windows InstallShield response file and native Windows payloads.
+ManageEngine/windows/Install.iss text eol=crlf
+*.dll binary
+*.so binary

@@ -7,7 +7,7 @@ Mot payload dung nhay don bi doi thanh &#39; truoc khi den PostgreSQL nen
 khong the tao string literal. Dollar-quoted $$...$$ khong bi anh huong.
 
 Chay:
-    python ManageEngine/poc/me_quote_bypass.py --delay 2
+    python ManageEngine/linux/poc/me_quote_bypass.py --delay 2
 Sau do xem log DB de thay &#39; trong statement (lab_run logs).
 """
 

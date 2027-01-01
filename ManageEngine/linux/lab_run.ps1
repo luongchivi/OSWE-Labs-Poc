@@ -24,7 +24,7 @@ function Invoke-Compose {
 
 function Show-Usage {
     @'
-Usage: .\lab_run.ps1 [action]
+Usage: .\ManageEngine\linux\lab_run.ps1 [action]
 
   run      Build the image, install/start the genuine product (first run only)
            and wait for HTTPS 8443 (first install can take several minutes)
@@ -42,7 +42,7 @@ Access after startup:
 
 The original ManageEngine installer is proprietary and is not stored in Git.
 If vendor\ManageEngine_ApplicationsManager_64bit.bin is missing, run:
-  .\ManageEngine\fetch_installer.ps1
+  .\ManageEngine\linux\fetch_installer.ps1
 '@ | Write-Host
 }
 
@@ -52,7 +52,7 @@ switch ($Action) {
     'run' {
         if (-not (Test-Path -LiteralPath $installer)) {
             Write-Host '[-] Original ManageEngine 12.9 installer is missing.' -ForegroundColor Red
-            Write-Host '    Run .\ManageEngine\fetch_installer.ps1 first (Wayback may need a VPN/WARP exit IP).'
+            Write-Host '    Run .\ManageEngine\linux\fetch_installer.ps1 first (Wayback may need a VPN/WARP exit IP).'
             exit 1
         }
 
@@ -81,12 +81,12 @@ switch ($Action) {
             Write-Host '    HTTP:       http://127.0.0.1:9090/'
             Write-Host '    Build:      12900 (genuine installer)'
             Write-Host '    JAR:        /opt/ME/AppManager12/working/WEB-INF/lib/AdventNetAppManagerWebClient.jar'
-            Write-Host '    DB access:  .\lab_run.ps1 psql'
-            Write-Host '    Server log: .\lab_run.ps1 logs'
+            Write-Host '    DB access:  .\ManageEngine\linux\lab_run.ps1 psql'
+            Write-Host '    Server log: .\ManageEngine\linux\lab_run.ps1 logs'
         } else {
             Write-Host '[!] The web UI did not answer. Check container status and logs.' -ForegroundColor Yellow
             Invoke-Compose -ComposeArgs @('ps')
-            Write-Host '    .\ManageEngine\lab_run.ps1 logs'
+            Write-Host '    .\ManageEngine\linux\lab_run.ps1 logs'
             exit 1
         }
     }

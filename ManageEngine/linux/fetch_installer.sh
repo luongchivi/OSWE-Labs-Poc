@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch and verify the original ManageEngine Applications Manager 12.9 Linux
 # installer. Set PROXY for a per-request proxy, for example:
-#   PROXY=socks5h://127.0.0.1:40000 bash ManageEngine/fetch_installer.sh
+#   PROXY=socks5h://127.0.0.1:40000 bash ManageEngine/linux/fetch_installer.sh
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

@@ -6,7 +6,15 @@ ATutor/poc/**/poc.zip
 ATutor/poc/**/__pycache__/
 
 # ManageEngine lab generated artifacts
-ManageEngine/poc/**/__pycache__/
+ManageEngine/linux/**/__pycache__/
+ManageEngine/windows/**/__pycache__/
+ManageEngine/windows/poc/payload/*.lib
+ManageEngine/windows/poc/payload/*.exp
+ManageEngine/windows/poc/payload/*.obj
 
-# Proprietary ManageEngine installer: fetched locally, never committed
-ManageEngine/vendor/
+# Proprietary ManageEngine installers: fetched locally, never committed
+ManageEngine/linux/vendor/
+ManageEngine/windows/vendor/
+
+# Local lab assets: VM disks, ISOs, exported OVA and build trees are never committed.
+_lab-assets/

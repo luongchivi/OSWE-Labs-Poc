@@ -21,7 +21,7 @@ fi
 
 usage() {
   cat <<'EOF'
-Usage: ./lab_run.sh [action]
+Usage: bash ManageEngine/linux/lab_run.sh [action]
 
   run      Build the image, install/start the genuine product (first run only)
            and wait for HTTPS 8443 (first install can take several minutes)
@@ -39,7 +39,7 @@ Access after startup:
 
 The original ManageEngine installer is proprietary and is not stored in Git.
 If vendor/ManageEngine_ApplicationsManager_64bit.bin is missing, run:
-  bash ManageEngine/fetch_installer.sh
+  bash ManageEngine/linux/fetch_installer.sh
 EOF
 }
 
@@ -49,7 +49,7 @@ case "${1:-run}" in
   run)
     if [ ! -f "${installer}" ]; then
       echo "[-] Original ManageEngine 12.9 installer is missing." >&2
-      echo "    Run: bash ManageEngine/fetch_installer.sh" >&2
+      echo "    Run: bash ManageEngine/linux/fetch_installer.sh" >&2
       exit 1
     fi
     "${COMPOSE[@]}" up -d --build --remove-orphans
@@ -78,13 +78,13 @@ case "${1:-run}" in
     HTTP:       http://127.0.0.1:9090/
     Build:      12900 (genuine installer)
     JAR:        /opt/ME/AppManager12/working/WEB-INF/lib/AdventNetAppManagerWebClient.jar
-    DB access:  ./lab_run.sh psql
-    Server log: ./lab_run.sh logs
+    DB access:  bash ManageEngine/linux/lab_run.sh psql
+    Server log: bash ManageEngine/linux/lab_run.sh logs
 EOF
     else
       echo "[!] The web UI did not answer. Check container status and logs." >&2
       "${COMPOSE[@]}" ps
-      echo "    bash ManageEngine/lab_run.sh logs" >&2
+      echo "    bash ManageEngine/linux/lab_run.sh logs" >&2
       exit 1
     fi
     ;;

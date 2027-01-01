@@ -1,0 +1,6 @@
+requests
+pywinrm
+gdown
+# Only needed when rebuilding the Windows VM / answer ISO:
+pycdlib
+vncdotool

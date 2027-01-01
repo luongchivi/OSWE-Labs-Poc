@@ -1,6 +1,6 @@
 # OSWE Labs PoC
 
-Bộ lab và PoC cho khóa OSWE/WEB-300, phát triển từ [svdwi/OSWE-Labs-Poc](https://github.com/svdwi/OSWE-Labs-Poc). Mỗi lab là một thư mục độc lập: source, Docker, tài liệu và PoC của lab đó nằm cùng một chỗ.
+Bộ lab và PoC cho khóa OSWE/WEB-300, phát triển từ [svdwi/OSWE-Labs-Poc](https://github.com/svdwi/OSWE-Labs-Poc). Mỗi lab là một thư mục độc lập: source/cấu hình (Docker hoặc VM), tài liệu và PoC của lab đó nằm cùng một chỗ.
 
 ## Cấu trúc
 
@@ -22,17 +22,9 @@ OSWE-Labs-Poc/
 │       ├── chapter_02/poc_rce.py
 │       └── chapter_03/poc_type_juggling.py
 ├── ManageEngine/             # lab Chương 4: ManageEngine 12.9 thật
-│   ├── Dockerfile            # CentOS 7 + installer gốc 12.9 build 12900
-│   ├── docker-compose.yml
-│   ├── entrypoint.sh
-│   ├── pty_driver.py         # xử lý prompt EULA/license của bản 2016
-│   ├── installer-answers.txt
-│   ├── fetch_installer.*     # tải installer gốc từ Wayback
-│   ├── seed.sql              # dữ liệu lab cho AM_USERRESOURCESTABLE
-│   ├── udf/pg_exec.c         # UDF Linux cho PostgreSQL 9.2.4
-│   ├── poc/                  # PoC Python + payload .so
-│   ├── lab_run.*
-│   └── README.md
+│   ├── README.md             # chọn bản Windows hay Linux
+│   ├── windows/              # Windows Server 2012 R2 + installer .exe (giống bài)
+│   └── linux/                # installer .bin trong Docker/CentOS 7
 └── DotNetNuke-DNN/           # tài liệu và cấu hình tham khảo cho lab DNN
     └── README.md
 ```
@@ -68,37 +60,41 @@ Các cổng mặc định:
 
 ## ManageEngine Applications Manager 12.9 (Chương 4)
 
-Lab dùng **installer gốc** ManageEngine Applications Manager 12.9 build 12900
-(Linux, tải từ Wayback) chạy trong CentOS 7. JAR thật nặng 27.169.436 byte,
-`web.xml` mapping đúng servlet `AMUserResourcesSyncServlet`, PostgreSQL bundled
-9.2.4 và chuỗi SQLi → `COPY`/large object → UDF. Không còn servlet hay database
-tự viết.
+Có hai bản lab dùng **installer gốc** ManageEngine Applications Manager 12.9
+build 12900, tách riêng trong hai thư mục:
 
-> Installer ManageEngine là proprietary nên không nằm trong Git. Repo có
-> `fetch_installer.ps1` / `fetch_installer.sh` để tải và kiểm tra SHA-256 trước
-> khi build. Bản Windows trong video dùng DLL/VBS; bản Linux thật này dùng `.so`
-> cho bước UDF cuối. Xem chi tiết giới hạn license/edition trong tài liệu lab.
+| | `ManageEngine/windows/` | `ManageEngine/linux/` |
+|---|---|---|
+| Vai trò | **Đúng target của bài học** | Bản Docker thay thế |
+| Target OS | Windows Server 2012 R2 trong VMware VM | CentOS 7 trong Docker |
+| Installer | `.exe` Windows 32-bit | `.bin` Linux |
+| Bước RCE cuối | large object → `rev_shell.dll` → **SYSTEM** | large object → `.so` → user `postgres` (UID 1000) |
+| Chạy | `ManageEngine\windows\lab_run.ps1` | `ManageEngine\linux\lab_run.ps1` / `.sh` |
 
 ```powershell
-# Windows — chạy từ repo root
-.\ManageEngine\lab_run.ps1 run
+# Windows target giống bài — chạy từ repo root
+.\ManageEngine\windows\lab_run.ps1 status
+.\ManageEngine\windows\lab_run.ps1 import     # clone mới: tải/import OVA
+.\ManageEngine\windows\lab_run.ps1 poc
+
+# Linux / Docker — chạy từ repo root
+.\ManageEngine\linux\lab_run.ps1 run
+bash ManageEngine/linux/lab_run.sh run
 ```
 
-```bash
-# Linux / Kali — chạy từ repo root
-bash ManageEngine/lab_run.sh run
-```
-
-| Thành phần | URL |
-|---|---|
-| Web | https://127.0.0.1:8443/ (admin / admin) |
-| HTTP | http://127.0.0.1:9090/ |
-| PostgreSQL | bên trong container: `127.0.0.1:15432`, db `amdb`, postgres / appmanager |
-
-- Lần chạy đầu cài bản gốc vào volume `/opt/ME`, có thể mất vài phút.
-- Tài liệu, nguồn installer, bảng đối chiếu bài học và toàn bộ lệnh PoC: [ManageEngine/README.md](ManageEngine/README.md).
-- PoC: `ManageEngine/poc/me_basic_poc.py`, `me_isdba.py`, `me_quote_bypass.py`,
-  `me_copy_write.py`, `me_large_object_rce.py`.
+- Bản Windows dùng Windows Server 2012 R2 Standard Evaluation, installer `.exe`
+  32-bit, PostgreSQL 9.2.4 32-bit và UDF DLL; VM/OVA/ISO được gom vào
+  `_lab-assets/ManageEngine/windows/` (gitignored). Web đang ở `https://192.168.217.133:8443/`
+  (`admin` / `admin`), chạy theo service `Applications Manager`. Người clone
+  repo có thể tải OVA đã cài sẵn từ [Google Drive](https://drive.google.com/drive/folders/1Iy1wIXTdaAk3wSid09stzyrNFARygPPV?usp=sharing)
+  rồi chạy `import-ova.ps1`/`lab_run.ps1 import` (xem README Windows).
+- Bản Linux dùng installer `.bin` gốc, PostgreSQL bundled 9.2.4 và Web
+  `https://127.0.0.1:8443/` (`admin` / `admin`), DB `amdb` trong container.
+- Installer ManageEngine là proprietary nên không nằm trong Git; mỗi bản có
+  `fetch_installer.*` riêng để tải và kiểm tra SHA-256.
+- Tài liệu đầy đủ và toàn bộ lệnh PoC:
+  [ManageEngine/windows/README.md](ManageEngine/windows/README.md) và
+  [ManageEngine/linux/README.md](ManageEngine/linux/README.md).
 
 ## DotNetNuke (DNN)
 
@@ -107,8 +103,9 @@ Module 06 yêu cầu DNN 9.1.0 trên ASP.NET Web Forms, .NET Framework, IIS và 
 ## Ghi chú
 
 - ATutor source trong container nằm tại `/var/www/html/ATutor/`; content tại `/var/content/`.
-- ManageEngine thật nằm ở `/opt/ME/AppManager12/` trong container; JAR tại
-  `working/WEB-INF/lib/AdventNetAppManagerWebClient.jar`, mapping tại
-  `working/WEB-INF/web.xml`.
+- Bản ManageEngine Linux thật nằm ở `/opt/ME/AppManager12/` trong container; JAR
+  tại `working/WEB-INF/lib/AdventNetAppManagerWebClient.jar`, mapping tại
+  `working/WEB-INF/web.xml`. Bản Windows nằm ở
+  `C:\Program Files (x86)\ManageEngine\AppManager12` trong VM.
 - Không expose lab ra Internet; chỉ chạy trong máy hoặc mạng lab tin cậy.
 - Các lab này chứa lỗ hổng và payload webshell/reverse shell có chủ đích, chỉ dùng cho học tập và nghiên cứu bảo mật có uy quyền.
