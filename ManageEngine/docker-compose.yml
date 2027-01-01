@@ -1,0 +1,24 @@
+services:
+  manageengine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oswe-manageengine
+    hostname: manageengine
+    stop_grace_period: 60s
+    environment:
+      ME_KEEP_ORIGINAL_TLS: "${ME_KEEP_ORIGINAL_TLS:-0}"
+    ports:
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - oswe-manageengine-data:/opt/ME
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -fsS --max-time 5 https://127.0.0.1:8443/index.do > /dev/null"]
+      interval: 15s
+      timeout: 6s
+      retries: 20
+      start_period: 900s
+
+volumes:
+  oswe-manageengine-data:

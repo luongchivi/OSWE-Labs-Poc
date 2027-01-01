@@ -4,3 +4,9 @@ ATutor/src/
 # Generated while running the local POCs
 ATutor/poc/**/poc.zip
 ATutor/poc/**/__pycache__/
+
+# ManageEngine lab generated artifacts
+ManageEngine/poc/**/__pycache__/
+
+# Proprietary ManageEngine installer: fetched locally, never committed
+ManageEngine/vendor/

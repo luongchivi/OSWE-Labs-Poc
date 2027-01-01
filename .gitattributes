@@ -1,3 +1,7 @@
 *.sh text eol=lf
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
+
+# ManageEngine installer input must keep LF line endings for the console wizard.
+ManageEngine/installer-answers.txt text eol=lf
+ManageEngine/pty_driver.py text eol=lf
