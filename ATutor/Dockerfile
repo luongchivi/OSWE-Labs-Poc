@@ -36,7 +36,11 @@ COPY content/ /var/content/
 
 # Serve ATutor at the web root while retaining its directory name on disk.
 COPY apache-atutor.conf /etc/apache2/sites-available/000-default.conf
-RUN a2enmod rewrite
+# Global ServerName avoids Apache's AH00558 startup warning; UseCanonicalName Off
+# in the vhost still preserves the Host header for generated URLs.
+RUN a2enmod rewrite \
+    && printf 'ServerName atutor\n' > /etc/apache2/conf-available/zz-atutor.conf \
+    && a2enconf zz-atutor
 
 # Runtime settings: the installer requires upload_max_filesize >= 2M and
 # post_max_size >= 8M. display_errors is on intentionally for white-box study.

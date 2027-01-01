@@ -61,7 +61,7 @@ python poc_rce.py
 python poc_rce.py --proxy http://127.0.0.1:8080
 ```
 
-PoC tạo `poc.zip` cạnh file script, không ghi vào webroot của host. Nó dùng đúng webroot Docker `/var/www/html/ATutor/` cho entry traversal và upload qua `import_test.php`.
+PoC tạo `poc.zip` cạnh file script, không ghi vào webroot của host. ZIP gồm `.htaccess` (bật handler PHP cho `.phtml`), `poc.phtml` và `imsmanifest.xml` lỗi. Nó dùng đúng webroot Docker `/var/www/html/ATutor/` cho entry traversal và upload qua `import_test.php`.
 
 ## Chapter 03 — ATutor Type Juggling
 

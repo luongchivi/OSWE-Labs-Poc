@@ -109,7 +109,15 @@ Biến môi trường tuỳ chọn: `ATUTOR_WEB_PORT` (`8009`), `ATUTOR_PMA_PORT
 - Có thể copy source ra ngoài: `docker cp oswe-atutor-web:/var/www/html/ATutor ./atutor-src`.
 - General query log: `/var/lib/mysql/general.log` trong container MySQL; dùng lệnh `logs`.
 - Webroot của lab là `/`, ATutor chạy tại `http://127.0.0.1:8009/`.
+- Apache cũng phục vụ cùng thư mục tại `http://127.0.0.1:8009/ATutor/` cho các
+  PoC/công cụ dùng URL cài đặt mặc định `/ATutor/...`.
 - File upload/content nằm tại `/var/content/` trong container.
-- Cấu hình Apache ánh xạ `.phtml` sang PHP để payload của bài WEB-300 được thực thi.
+- Apache/PHP giữ handler mặc định (chỉ `.php`); vhost không map riêng `.phtml`.
+  PoC upload `.htaccess` vào `mods/poc` để tự thêm handler `.phtml`, nhờ
+  `AllowOverride All` (mặc định của image PHP và shared hosting).
+  Không thêm WAF/ModSecurity hoặc rule chặn `.htaccess` trong lab.
+- Vhost dùng `ServerName atutor`, `UseCanonicalName Off`, tắt directory listing
+  (`Options -Indexes`) và `ServerSignature Off`; URL trong app/mail vẫn theo Host
+  của request (`127.0.0.1:8009` hoặc `atutor:8009`).
 
 Đây là lab cố ý chứa lỗ hổng. Không expose ra Internet.

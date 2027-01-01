@@ -1,8 +1,8 @@
 # Chay tu repo root:
-#   python ATutor/poc/chapter_03/poc_type_juggling.py
+# python ATutor/poc/chapter_03/poc_type_juggling.py
 # Hoac tu thu muc POC:
-#   cd ATutor/poc/chapter_03
-#   python poc_type_juggling.py
+# cd ATutor/poc/chapter_03
+# python ATutor/poc/chapter_03/poc_type_juggling.py -t http://127.0.0.1:8009/ -i 1 -d "2026-12-26 11:57:53" -D offsec.local -p 5 --proxy http://127.0.0.1:8080
 # Cac default target/id/date/domain khop voi ATutor Docker seed hien tai.
 
 import re
