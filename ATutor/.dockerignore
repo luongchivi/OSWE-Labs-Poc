@@ -1,0 +1,7 @@
+# Host-side material not needed to build the lab image.
+src/
+poc/
+db/
+README.md
+lab_run.*
+logs.sh

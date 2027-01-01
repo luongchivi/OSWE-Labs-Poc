@@ -18,8 +18,8 @@ RUN apt-get update -o Acquire::AllowInsecureRepositories=true \
     && docker-php-ext-install mysql mysqli gd \
     && rm -rf /var/lib/apt/lists/*
 
-# Build from the ATutor 2.2.1 source archive that ships with the repo.
-# Keep the /var/www/html/ATutor path used throughout the WEB-300 book.
+# Docker build context is this ATutor/ directory. Build from the bundled
+# ATutor 2.2.1 source archive and keep /var/www/html/ATutor as in the book.
 COPY ATutor.zip /tmp/ATutor.zip
 RUN mkdir -p /var/www/html/ATutor \
     && unzip -q /tmp/ATutor.zip -d /tmp/atutor-src \
@@ -31,11 +31,11 @@ RUN mkdir -p /var/www/html/ATutor \
 # The lab is pre-installed with admin/admin123 and teacher/teacher123
 # (the teacher hash matches the one used in the WEB-300 lessons).
 # This avoids depending on the legacy browser installer for every reset.
-COPY ATutor/config.inc.php /var/www/html/ATutor/include/config.inc.php
-COPY ATutor/content/ /var/content/
+COPY config.inc.php /var/www/html/ATutor/include/config.inc.php
+COPY content/ /var/content/
 
 # Serve ATutor at the web root while retaining its directory name on disk.
-COPY ATutor/apache-atutor.conf /etc/apache2/sites-available/000-default.conf
+COPY apache-atutor.conf /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
 
 # Runtime settings: the installer requires upload_max_filesize >= 2M and

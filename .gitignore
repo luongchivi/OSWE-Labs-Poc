@@ -1,2 +1,6 @@
 # Local snapshot of /var/www/html/ATutor for VS Code code navigation
 ATutor/src/
+
+# Generated while running the local POCs
+ATutor/poc/**/poc.zip
+ATutor/poc/**/__pycache__/
