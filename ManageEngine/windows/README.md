@@ -30,10 +30,9 @@ phỏng bằng servlet hay database tự viết.
 | Windows license | Bản Evaluation đã `slmgr /rearm` + reboot; trạng thái `Licensed`, còn 180 ngày tính từ 2027-01-01 |
 | ManageEngine license | Chọn 30 Day Trial khi cài; trial 2016 đã hết hạn nên tự chuyển **Free/OEM Edition** (dashboard hiện “Applications Manager OEM Edition”) |
 
-Kiểm tra nhanh từ host:
+Từ thư mục repo:
 
 ```powershell
-cd C:\Users\chivi\Desktop\OSWE-Labs-Poc
 .\ManageEngine\windows\lab_run.ps1 status
 ```
 
@@ -84,11 +83,12 @@ Các bước dựng VM/cài đặt được ghi lại trong phần 6; file
 
 ## 3. Bắt đầu nhanh
 
-Yêu cầu trên host: VMware Workstation (có `vmrun.exe`), Python venv của repo với
-các package trong `ManageEngine/windows/requirements.txt`, và WinRM NTLM tới VM.
+Yêu cầu: VMware Workstation (có `vmrun.exe` và `OVFTool`), Python 3, WinRM NTLM
+tới VM. Từ thư mục repo vừa clone:
 
 ```powershell
-cd C:\Users\chivi\Desktop\OSWE-Labs-Poc
+# Tạo venv nếu chưa có
+python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r .\ManageEngine\windows\requirements.txt
 ```
 
