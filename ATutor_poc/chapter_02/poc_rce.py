@@ -22,7 +22,6 @@ class Exploit:
             follow_redirects=False # Tự động follow redirect
         )
 
-
         if proxy:
             print(f"[*] Proxy Traffic: {proxy}")
 
@@ -184,8 +183,8 @@ class Exploit:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="POC SQL injection to RCE")
-    parser.add_argument("-t", "--target", required=True, help="Target URL (e.g. https://xxx.web-security-academy.net)")
+    parser = argparse.ArgumentParser(description="POC ATutor Authentication Bypass and RCE")
+    parser.add_argument("-t", "--target", required=True, help="Target URL (e.g. https://xxx.local)")
     parser.add_argument("--proxy", default=None, help="Proxy URL (e.g. http://127.0.0.1:8080)")
     args = parser.parse_args()
 
